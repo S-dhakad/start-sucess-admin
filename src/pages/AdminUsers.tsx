@@ -23,7 +23,7 @@ export default function AdminUsers() {
   const [users, setUsers] = useState<any[]>([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
-  const [page] = useState(1);
+  const [page, setPage] = useState(0);
   const [search, setSearch] = useState("");
   const [error, setError] = useState<string | null>(null);
 
@@ -61,7 +61,7 @@ export default function AdminUsers() {
     setLoading(true);
     setError(null);
     try {
-      const res = await api.admin.usersList({ page, search, limit: 10 });
+      const res = await api.admin.usersList({ page: page + 1, search, limit: 10 });
       setUsers(res.items || res.data || []);
       setTotal(res.total || 0);
     } catch (e) {
@@ -351,8 +351,14 @@ export default function AdminUsers() {
               columns={columns}
               data={users}
               loading={loading}
-              onSearch={setSearch}
+              onSearch={(q) => {
+                setSearch(q);
+                setPage(0);
+              }}
               searchPlaceholder="Search by name, email or code..."
+              currentPage={page}
+              totalPages={Math.ceil(total / 10)}
+              onPageChange={setPage}
             />
           </ComponentCard>
         ) : (
@@ -542,8 +548,12 @@ export default function AdminUsers() {
                       color={selectedUser.isBanned ? "success" : "error"}
                       onClick={async () => {
                         try {
-                          await api.admin.userBan(selectedUser._id, !selectedUser.isBanned);
-                          setSelectedUser({ ...selectedUser, isBanned: !selectedUser.isBanned });
+                          const nextBanned = !selectedUser.isBanned;
+                          await api.admin.userBan(selectedUser._id, nextBanned);
+                          setSelectedUser({ ...selectedUser, isBanned: nextBanned });
+                          setUsers((prev) =>
+                            prev.map((u) => (u._id === selectedUser._id ? { ...u, isBanned: nextBanned } : u))
+                          );
                         } catch (e) {
                           alert(e instanceof Error ? e.message : "Action failed");
                         }
@@ -555,14 +565,18 @@ export default function AdminUsers() {
                       variant="outline"
                       onClick={async () => {
                         try {
+                          const nextVerified = !selectedUser.isVerifiedSeller;
                           await api.admin.userVerifySeller(
                             selectedUser._id,
-                            !selectedUser.isVerifiedSeller
+                            nextVerified
                           );
                           setSelectedUser({
                             ...selectedUser,
-                            isVerifiedSeller: !selectedUser.isVerifiedSeller,
+                            isVerifiedSeller: nextVerified,
                           });
+                          setUsers((prev) =>
+                            prev.map((u) => (u._id === selectedUser._id ? { ...u, isVerifiedSeller: nextVerified } : u))
+                          );
                         } catch (e) {
                           alert(e instanceof Error ? e.message : "Action failed");
                         }

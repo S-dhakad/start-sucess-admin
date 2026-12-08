@@ -37,7 +37,7 @@ export default function AdminWithdrawals() {
   const [items, setItems] = useState<any[]>([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
-  const [page] = useState(1);
+  const [page, setPage] = useState(0);
   const [status] = useState("");
   const [error, setError] = useState<string | null>(null);
 
@@ -52,7 +52,7 @@ export default function AdminWithdrawals() {
     setLoading(true);
     setError(null);
     try {
-      const res = await api.admin.withdrawalsList({ page, status, limit: 10 });
+      const res = await api.admin.withdrawalsList({ page: page + 1, status: status || undefined, limit: 10 });
       setItems(res.items || res.data || []);
       setTotal(res.total || 0);
     } catch (e) {
@@ -237,7 +237,14 @@ export default function AdminWithdrawals() {
             </p>
             {error && <Alert variant="error" title="Error" message={error} className="mb-4" />}
 
-            <DataTable columns={columns} data={items} loading={loading} />
+            <DataTable
+              columns={columns}
+              data={items}
+              loading={loading}
+              currentPage={page}
+              totalPages={Math.ceil(total / 10)}
+              onPageChange={setPage}
+            />
           </ComponentCard>
         ) : (
           <div className="space-y-6">

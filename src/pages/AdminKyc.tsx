@@ -14,7 +14,7 @@ export default function AdminKyc() {
   const [items, setItems] = useState<any[]>([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
-  const [page] = useState(1);
+  const [page, setPage] = useState(0);
   const [status] = useState("");
   const [error, setError] = useState<string | null>(null);
 
@@ -27,7 +27,7 @@ export default function AdminKyc() {
     setLoading(true);
     setError(null);
     try {
-      const res = await api.admin.kycList({ page, status, limit: 10 });
+      const res = await api.admin.kycList({ page: page + 1, status: status || undefined, limit: 10 });
       setItems(res.items || res.data || []);
       setTotal(res.total || 0);
     } catch (e) {
@@ -141,7 +141,14 @@ export default function AdminKyc() {
           <ComponentCard title={`KYC Requests (${total})`}>
             {error && <Alert variant="error" title="Error" message={error} className="mb-4" />}
 
-            <DataTable columns={columns} data={items} loading={loading} />
+            <DataTable
+              columns={columns}
+              data={items}
+              loading={loading}
+              currentPage={page}
+              totalPages={Math.ceil(total / 10)}
+              onPageChange={setPage}
+            />
           </ComponentCard>
         ) : (
           <div className="space-y-6">
