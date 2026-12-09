@@ -9,9 +9,9 @@ import {
 } from "./auth-session";
 
 const API_BASE =
-  import.meta.env.VITE_API_BASE ?? import.meta.env.VITE_API_URL ?? "https://api.startsuccess.in";
+  import.meta.env.VITE_API_BASE ?? import.meta.env.VITE_API_URL ?? "https://edupath-explorer-main-backend-main-998x.onrender.com";
 const MEDIA_BASE = (
-  import.meta.env.VITE_MEDIA_BASE ?? import.meta.env.VITE_API_BASE ?? import.meta.env.VITE_API_URL ?? "https://api.startsuccess.in"
+  import.meta.env.VITE_MEDIA_BASE ?? import.meta.env.VITE_API_BASE ?? import.meta.env.VITE_API_URL ?? "https://edupath-explorer-main-backend-main-998x.onrender.com"
 ).replace(/\/$/, "");
 const S3_MEDIA_HOST = import.meta.env.VITE_S3_MEDIA_BASE?.replace(/\/$/, "") ?? null;
 
